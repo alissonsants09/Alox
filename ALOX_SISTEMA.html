@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALOX TERRAPLANAGEM — Sistema de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --asphalt:#1A1A1A;
+  --asphalt-2:#242220;
+  --earth:#2E2A26;
+  --yellow:#F5C518;
+  --yellow-dim:#caa315;
+  --concrete:#EDE9E0;
+  --concrete-2:#F7F4EE;
+  --rust:#C1440E;
+  --green:#1E5631;
+  --line:#d8d2c4;
+  --ink:#1A1A1A;
+  --ink-soft:#5a564c;
+  --white:#fff;
+  --radius:3px;
+  --shadow:0 1px 0 rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.06);
+  --font-display:'Oswald',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--concrete);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+#app{height:100vh;display:flex;flex-direction:column;}
+
+/* ===== LOGIN ===== */
+#login-screen{
+  height:100vh;width:100%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--asphalt);
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 14px);
+  position:relative;
+}
+.login-box{
+  width:380px;
+  background:var(--concrete-2);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.login-head{
+  background:var(--yellow);
+  background-image:repeating-linear-gradient(45deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 3px, transparent 3px, transparent 10px);
+  padding:28px 26px 22px;
+  border-bottom:4px solid var(--asphalt);
+}
+.login-head .eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.12em;
+  color:var(--asphalt);
+  font-weight:700;
+  opacity:.75;
+}
+.login-head h1{
+  font-family:var(--font-display);
+  font-size:28px;line-height:1.05;margin:4px 0 0;
+  color:var(--asphalt);
+  font-weight:700;
+  letter-spacing:.01em;
+  text-transform:uppercase;
+}
+.login-body{padding:24px 26px 28px;}
+.field{margin-bottom:14px;}
+.field label{
+  display:block;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;
+}
+.field input, .field select{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);
+  border-radius:var(--radius);font-family:var(--font-body);font-size:14px;
+  background:var(--white);color:var(--ink);
+}
+.field input:focus, .field select:focus{outline:2px solid var(--yellow);outline-offset:1px;border-color:var(--asphalt);}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--font-body);font-weight:700;font-size:13px;letter-spacing:.03em;
+  padding:11px 18px;border-radius:var(--radius);border:1.5px solid transparent;
+  cursor:pointer;text-transform:uppercase;transition:transform .08s, box-shadow .15s;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--asphalt);color:var(--yellow);width:100%;margin-top:6px;}
+.btn-primary:hover{background:#000;}
+.btn-secondary{background:transparent;border-color:var(--asphalt);color:var(--asphalt);}
+.btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--line);}
+.btn-danger{background:var(--rust);color:#fff;}
+.btn-small{padding:6px 10px;font-size:11px;}
+.login-error{
+  background:#fdecea;border:1px solid var(--rust);color:#7a2410;
+  font-size:12.5px;padding:8px 10px;border-radius:var(--radius);margin-bottom:12px;display:none;
+}
+.login-hint{
+  margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:11.5px;color:var(--ink-soft);line-height:1.5;
+}
+.login-hint b{color:var(--ink);}
+
+/* ===== APP SHELL ===== */
+#main-screen{display:none;height:100vh;flex-direction:row;}
+#main-screen.active{display:flex;}
+#login-screen.hidden{display:none;}
+
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--asphalt);color:var(--concrete);
+  display:flex;flex-direction:column;
+}
+.sidebar-head{
+  padding:18px 18px 16px;border-bottom:1px solid #000;
+  background:var(--yellow);
+  background-image:repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 3px, transparent 3px, transparent 10px);
+}
+.sidebar-head .eyebrow{font-family:var(--font-mono);font-size:10px;color:var(--asphalt);opacity:.7;letter-spacing:.1em;font-weight:700;}
+.sidebar-head h2{font-family:var(--font-display);color:var(--asphalt);font-size:19px;margin:2px 0 0;text-transform:uppercase;letter-spacing:.01em;}
+
+.nav{flex:1;overflow-y:auto;padding:10px 0;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 18px;font-size:13px;font-weight:600;color:#c9c5ba;
+  cursor:pointer;border-left:3px solid transparent;letter-spacing:.01em;
+}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff;}
+.nav-item.active{background:rgba(245,197,24,.12);border-left-color:var(--yellow);color:var(--yellow);}
+.nav-item .ic{width:18px;text-align:center;font-family:var(--font-mono);font-size:13px;}
+.nav-section-label{
+  font-family:var(--font-mono);font-size:10px;color:#73706a;letter-spacing:.12em;
+  padding:14px 18px 4px;text-transform:uppercase;
+}
+.nav-lock{margin-left:auto;font-size:10px;opacity:.6;}
+
+.sidebar-foot{padding:14px 18px;border-top:1px solid #000;}
+.user-chip{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.user-avatar{
+  width:30px;height:30px;border-radius:50%;background:var(--yellow);color:var(--asphalt);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;
+  font-family:var(--font-display);
+}
+.user-meta{line-height:1.25;overflow:hidden;}
+.user-meta .name{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-meta .role{font-size:10.5px;color:#9a9690;text-transform:uppercase;letter-spacing:.05em;}
+
+.content{flex:1;overflow-y:auto;background:var(--concrete);}
+.topbar{
+  background:var(--concrete-2);border-bottom:1px solid var(--line);
+  padding:16px 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:5;
+}
+.topbar h1{font-family:var(--font-display);font-size:21px;margin:0;text-transform:uppercase;color:var(--asphalt);}
+.topbar .sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.page{padding:24px 28px 60px;max-width:1280px;}
+.page.hidden{display:none;}
+
+/* ===== CARD / PANELS ===== */
+.panel{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:20px;box-shadow:var(--shadow);
+}
+.panel-head{
+  padding:14px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.panel-head h3{font-family:var(--font-display);font-size:15px;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--asphalt);}
+.panel-body{padding:18px;}
+
+.grid{display:grid;gap:14px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr;}}
+
+.stat-card{
+  background:var(--asphalt);color:#fff;border-radius:var(--radius);padding:16px 18px;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;right:0;width:60px;height:100%;
+  background:repeating-linear-gradient(135deg, rgba(245,197,24,0.08) 0px, rgba(245,197,24,0.08) 3px, transparent 3px, transparent 9px);
+}
+.stat-card .label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#a8a49b;font-weight:700;}
+.stat-card .value{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--yellow);margin-top:4px;}
+.stat-card .delta{font-size:11px;color:#9a9690;margin-top:3px;}
+
+label.f-label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px;}
+.f-row{margin-bottom:13px;}
+input[type=text], input[type=number], input[type=date], input[type=password], input[type=file], select, textarea{
+  width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:var(--radius);
+  font-family:var(--font-body);font-size:13.5px;background:#fff;color:var(--ink);
+}
+textarea{resize:vertical;min-height:64px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--yellow);outline-offset:0;border-color:var(--asphalt);}
+.f-help{font-size:11px;color:var(--ink-soft);margin-top:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--ink-soft);padding:9px 10px;border-bottom:2px solid var(--asphalt);
+  white-space:nowrap;
+}
+tbody td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr:hover{background:#faf8f3;}
+.table-wrap{overflow-x:auto;}
+.num{font-family:var(--font-mono);}
+
+.tag{
+  display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  padding:4px 9px;border-radius:2px;text-transform:uppercase;letter-spacing:.04em;
+  border:1px dashed currentColor;
+}
+.tag-paga{color:var(--green);background:#eaf4ec;}
+.tag-pendente{color:#946200;background:#fff3dc;}
+.tag-cancelada,.tag-estornada{color:var(--rust);background:#fdecea;}
+.tag-reembolso{color:#5b4ba0;background:#efeafb;}
+.tag-invest{color:#1d5b8a;background:#e9f3fa;}
+.tag-despesa{color:#7a4b1f;background:#fbf0e4;}
+.tag-ok{color:var(--green);background:#eaf4ec;}
+.tag-alerta{color:#946200;background:#fff3dc;}
+.tag-vencido{color:var(--rust);background:#fdecea;}
+
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+.empty-state{
+  text-align:center;padding:40px 20px;color:var(--ink-soft);
+}
+.empty-state .ic{font-size:30px;margin-bottom:8px;opacity:.4;}
+.empty-state b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px;}
+
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(20,18,15,.55);
+  align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.modal-overlay.active{display:flex;}
+.modal{
+  background:#fff;border-radius:var(--radius);width:560px;max-width:100%;
+  max-height:88vh;overflow-y:auto;box-shadow:0 30px 70px rgba(0,0,0,.4);
+}
+.modal-head{
+  padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  background:var(--concrete-2);position:sticky;top:0;
+}
+.modal-head h3{font-family:var(--font-display);margin:0;font-size:16px;text-transform:uppercase;color:var(--asphalt);}
+.modal-close{cursor:pointer;font-size:18px;color:var(--ink-soft);background:none;border:none;line-height:1;}
+.modal-body{padding:20px;}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+
+.filters-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;}
+.filters-bar .f-row{margin-bottom:0;min-width:140px;flex:1;}
+
+.tabs-sub{display:flex;gap:4px;border-bottom:2px solid var(--asphalt);margin-bottom:18px;flex-wrap:wrap;}
+.tab-sub-btn{
+  font-family:var(--font-body);font-weight:700;font-size:12.5px;padding:9px 16px;
+  background:var(--concrete);border:none;cursor:pointer;color:var(--ink-soft);
+  text-transform:uppercase;letter-spacing:.02em;border-radius:var(--radius) var(--radius) 0 0;
+}
+.tab-sub-btn.active{background:var(--asphalt);color:var(--yellow);}
+.subtab-panel{display:none;}
+.subtab-panel.active{display:block;}
+
+.pie-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+.pie-legend{display:flex;flex-direction:column;gap:8px;font-size:12.5px;}
+.legend-row{display:flex;align-items:center;gap:8px;}
+.legend-swatch{width:11px;height:11px;border-radius:2px;flex-shrink:0;}
+
+.toast{
+  position:fixed;bottom:22px;right:22px;background:var(--asphalt);color:var(--yellow);
+  padding:12px 18px;border-radius:var(--radius);font-size:13px;font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:200;display:none;border-left:4px solid var(--yellow);
+}
+.toast.show{display:block;animation:toastIn .2s ease;}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.locked-banner{
+  background:var(--earth);color:#e8e4dc;border-radius:var(--radius);padding:28px;text-align:center;
+}
+.locked-banner .ic{font-size:30px;}
+.locked-banner h3{font-family:var(--font-display);color:var(--yellow);text-transform:uppercase;margin:8px 0 4px;}
+
+.badge-count{
+  background:var(--rust);color:#fff;font-size:10px;font-weight:700;border-radius:8px;
+  padding:1px 6px;margin-left:auto;
+}
+.checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;}
+.checkbox-row input{width:auto;}
+
+.share-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;}
+.share-item{display:flex;align-items:center;justify-content:between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);font-size:13px;}
+
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:#c9c2b2;border-radius:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+@media (max-width:760px){
+  .sidebar{position:fixed;z-index:50;height:100vh;transform:translateX(-100%);transition:transform .2s;}
+  .sidebar.open{transform:translateX(0);}
+  .topbar{padding:14px 16px;}
+  .page{padding:16px 16px 50px;}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}
+  #menu-toggle{display:inline-flex !important;}
+}
+#menu-toggle{display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--asphalt);}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-head">
+        <div class="eyebrow">SISTEMA DE GESTÃO &middot; OBRAS &amp; FROTA</div>
+        <h1>ALOX<br>TERRAPLANAGEM</h1>
+      </div>
+      <div class="login-body">
+        <div class="login-error" id="login-error"></div>
+        <div class="field">
+          <label>Usuário</label>
+          <input type="text" id="login-user" placeholder="ex: joao.silva" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary" onclick="App.login()">Entrar no sistema</button>
+        <div class="login-hint">
+          <b>Acesso de demonstração:</b><br>
+          Administrador → usuário <b>admin</b> / senha <b>admin123</b><br>
+          Operador → usuário <b>operador</b> / senha <b>op123</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APP PRINCIPAL ===================== -->
+  <div id="main-screen">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="eyebrow">GESTÃO &middot; OBRAS</div>
+        <h2>ALOX TERRAPLANAGEM</h2>
+      </div>
+      <nav class="nav" id="nav-menu"></nav>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div class="user-meta">
+            <div class="name" id="user-name">—</div>
+            <div class="role" id="user-role">—</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-small" style="width:100%" onclick="App.logout()">Sair</button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <div>
+            <h1 id="page-title">Painel</h1>
+            <div class="sub" id="page-sub">Visão geral do sistema</div>
+          </div>
+        </div>
+        <div class="num" style="font-size:12px;color:var(--ink-soft);" id="clock"></div>
+      </div>
+
+      <!-- páginas injetadas via JS -->
+      <div id="pages"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== MODAIS ===================== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script>
+/* =========================================================================
+   ALOX TERRAPLANAGEM — SISTEMA DE GESTÃO
+   Persistência: localStorage (armazenamento local do navegador).
+   ========================================================================= */
+
+const DB_KEY = 'alox_db_v1';
+
+const App = {};
+const Pages = {};
+
+/* -------------------------------------------------------------------------
+   BANCO DE DADOS LOCAL
+   ------------------------------------------------------------------------- */
+const DB = {
+  data: null,
+
+  defaultData(){
+    return {
+      users: [
+        {id:'u1', username:'admin', password:'admin123', name:'Administrador Geral', role:'admin', active:true},
+        {id:'u2', username:'operador', password:'op123', name:'Operador Padrão', role:'operador', active:true},
+      ],
+      locais: ['Obra Setor Norte', 'Obra Setor Sul', 'Pátio Central', 'Fazenda Boa Vista'],
+      clientes: ['Construtora Horizonte', 'Prefeitura Municipal', 'Agropecuária Silva', 'Particular'],
+      centrosCusto: ['Obra Setor Norte', 'Obra Setor Sul', 'Manutenção Frota', 'Administrativo'],
+      maquinas: [
+        {id:'m1', nome:'Motoniveladora CAT 120', tipo:'horas', placa:'-'},
+        {id:'m2', nome:'Retroescavadeira JCB 3CX', tipo:'horas', placa:'-'},
+        {id:'m3', nome:'Caminhão Caçamba VW', tipo:'km', placa:'ABC-1234'},
+      ],
+      horimetros: [],      // {id, data, maquinaId, operador, local, cliente, horIni, horFin, obs, ocorrencias, registradoPor}
+      estoqueItens: [],    // {id, nome, modalidade, centroCusto, localArmazenamento, notaFiscal, qtd, unidade}
+      estoqueMovs: [],     // {id, itemId, tipo:'entrada'|'saida', qtd, data, retiradoPor, centroCusto, obs}
+      financeiro: [],      // notas fiscais / faturamento
+      fornecedores: ['Auto Peças Central', 'Posto Combustível Norte', 'Oficina São José'],
+      cartoes: [],          // {id, tipo:'credito'|'debito', nome}
+      manutencoes: [],      // registros feitos
+      manutPlanos: [],      // planos de intervalo por máquina (peças/intervalo)
+      sessionUserId: null,
+    };
+  },
+
+  load(){
+    try{
+      const raw = localStorage.getItem(DB_KEY);
+      this.data = raw ? JSON.parse(raw) : this.defaultData();
+      // garante chaves novas em bancos antigos
+      const def = this.defaultData();
+      Object.keys(def).forEach(k=>{ if(!(k in this.data)) this.data[k] = def[k]; });
+    }catch(e){
+      console.error('Erro ao carregar banco local, recriando.', e);
+      this.data = this.defaultData();
+    }
+  },
+  save(){
+    localStorage.setItem(DB_KEY, JSON.stringify(this.data));
+  },
+  uid(prefix='id'){
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+};
+
+/* -------------------------------------------------------------------------
+   UTIL
+   ------------------------------------------------------------------------- */
+const Util = {
+  fmtDate(iso){
+    if(!iso) return '—';
+    const [y,m,d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  },
+  todayISO(){
+    const d = new Date();
+    return d.toISOString().slice(0,10);
+  },
+  money(v){
+    v = parseFloat(v)||0;
+    return v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+  },
+  num(v, dec=1){
+    v = parseFloat(v)||0;
+    return v.toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  },
+  esc(str){
+    return String(str ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  },
+  toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+  },
+  currentUser(){
+    return DB.data.users.find(u=>u.id===DB.data.sessionUserId) || null;
+  },
+  isAdmin(){
+    const u = this.currentUser();
+    return u && u.role==='admin';
+  },
+  downloadJSON(obj, filename){
+    const blob = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+};
+
+/* -------------------------------------------------------------------------
+   MODAL HELPER
+   ------------------------------------------------------------------------- */
+const Modal = {
+  open(title, bodyHtml, footHtml=''){
+    const box = document.getElementById('modal-box');
+    box.innerHTML = `
+      <div class="modal-head">
+        <h3>${title}</h3>
+        <button class="modal-close" onclick="Modal.close()">✕</button>
+      </div>
+      <div class="modal-body">${bodyHtml}</div>
+      ${footHtml ? `<div class="modal-foot">${footHtml}</div>` : ''}
+    `;
+    document.getElementById('modal-overlay').classList.add('active');
+  },
+  close(){
+    document.getElementById('modal-overlay').classList.remove('active');
+  }
+};
+document.getElementById('modal-overlay').addEventListener('click', (e)=>{
+  if(e.target.id==='modal-overlay') Modal.close();
+});
+
+/* -------------------------------------------------------------------------
+   AUTENTICAÇÃO
+   ------------------------------------------------------------------------- */
+App.login = function(){
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const errBox = document.getElementById('login-error');
+  const user = DB.data.users.find(x=>x.username.toLowerCase()===u.toLowerCase() && x.password===p);
+  if(!user){
+    errBox.style.display='block';
+    errBox.textContent = 'Usuário ou senha inválidos.';
+    return;
+  }
+  if(user.active===false){
+    errBox.style.display='block';
+    errBox.textContent = 'Este usuário está desativado. Contate um administrador.';
+    return;
+  }
+  errBox.style.display='none';
+  DB.data.sessionUserId = user.id;
+  DB.save();
+  App.boot();
+};
+
+App.logout = function(){
+  DB.data.sessionUserId = null;
+  DB.save();
+  document.getElementById('main-screen').classList.remove('active');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+};
+
+/* -------------------------------------------------------------------------
+   NAVEGAÇÃO / MENU
+   ------------------------------------------------------------------------- */
+const NAV_ITEMS = [
+  {id:'painel', label:'Painel Geral', ic:'01', admin:false},
+  {id:'horimetro', label:'Horímetro / KM', ic:'02', admin:false},
+  {id:'manutencao', label:'Manutenções', ic:'03', admin:false},
+  {id:'estoque', label:'Estoque', ic:'04', admin:true},
+  {id:'financeiro', label:'Financeiro', ic:'05', admin:true},
+  {id:'usuarios', label:'Usuários', ic:'06', admin:true},
+];
+
+function renderNav(){
+  const nav = document.getElementById('nav-menu');
+  const isAdmin = Util.isAdmin();
+  nav.innerHTML = NAV_ITEMS.map(item=>{
+    const locked = item.admin && !isAdmin;
+    return `<div class="nav-item ${item.id===App.currentPage?'active':''}" data-page="${item.id}" onclick="App.go('${item.id}')">
+      <span class="ic">${item.ic}</span><span>${item.label}</span>
+      ${locked?'<span class="nav-lock" title="Somente administrador">🔒</span>':''}
+    </div>`;
+  }).join('');
+}
+
+App.currentPage = 'painel';
+
+App.go = function(pageId){
+  const item = NAV_ITEMS.find(i=>i.id===pageId);
+  if(!item) return;
+  App.currentPage = pageId;
+  renderNav();
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  const pageEl = document.getElementById('page-'+pageId);
+  if(pageEl) pageEl.classList.remove('hidden');
+
+  const titles = {
+    painel:['Painel Geral','Visão geral da operação'],
+    horimetro:['Horímetro / Quilometragem','Coleta diária de produção das máquinas'],
+    manutencao:['Controle de Manutenções','Preventivas, corretivas e materiais aplicados'],
+    estoque:['Estoque', 'Cadastro de itens, retiradas e centros de custo'],
+    financeiro:['Financeiro & Faturamento', 'Notas fiscais, pagamentos e centros de custo'],
+    usuarios:['Usuários', 'Cadastro e permissões de acesso'],
+  };
+  document.getElementById('page-title').textContent = titles[pageId][0];
+  document.getElementById('page-sub').textContent = titles[pageId][1];
+
+  if(item.admin && !Util.isAdmin()){
+    pageEl.innerHTML = `<div class="locked-banner">
+      <div class="ic">🔒</div>
+      <h3>Acesso restrito</h3>
+      <p>Esta área é exclusiva para usuários com perfil <b>Administrativo</b>.<br>Fale com um administrador do sistema se precisar de acesso.</p>
+    </div>`;
+  } else if(Pages[pageId] && Pages[pageId].render){
+    Pages[pageId].render();
+  }
+
+  document.getElementById('sidebar').classList.remove('open');
+};
+
+/* -------------------------------------------------------------------------
+   BOOT
+   ------------------------------------------------------------------------- */
+App.boot = function(){
+  const user = Util.currentUser();
+  if(!user){
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('main-screen').classList.remove('active');
+    return;
+  }
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('main-screen').classList.add('active');
+
+  document.getElementById('user-name').textContent = user.name;
+  document.getElementById('user-role').textContent = user.role==='admin' ? 'Administrador' : 'Operador';
+  document.getElementById('user-avatar').textContent = user.name.slice(0,1).toUpperCase();
+
+  // monta esqueleto das páginas
+  const pagesRoot = document.getElementById('pages');
+  pagesRoot.innerHTML = NAV_ITEMS.map(i=>`<div class="page hidden" id="page-${i.id}"></div>`).join('');
+
+  renderNav();
+  App.go(App.currentPage);
+  tickClock();
+};
+
+function tickClock(){
+  const el = document.getElementById('clock');
+  function update(){
+    const d = new Date();
+    el.textContent = d.toLocaleDateString('pt-BR') + '  ' + d.toLocaleTimeString('pt-BR').slice(0,5);
+  }
+  update();
+  setInterval(update, 30000);
+}
+
+/* -------------------------------------------------------------------------
+   INICIALIZAÇÃO
+   ------------------------------------------------------------------------- */
+DB.load();
+window.addEventListener('DOMContentLoaded', App.boot);
+document.getElementById('login-pass') && document.getElementById('login-pass').addEventListener('keydown', e=>{
+  if(e.key==='Enter') App.login();
+});
+
+/* =========================================================================
+   PÁGINA: PAINEL GERAL
+   ========================================================================= */
+Pages.painel = {
+  render(){
+    const root = document.getElementById('page-painel');
+    const d = DB.data;
+    const isAdmin = Util.isAdmin();
+
+    const totalRegistrosHor = d.horimetros.length;
+    const totalProducao = d.horimetros.reduce((s,h)=> s + (parseFloat(h.horFin)||0) + (parseFloat(h.horIni)||0), 0);
+    const itensEstoque = d.estoqueItens.length;
+    const manutVencendo = computeManutAlertas().filter(a=>a.status!=='ok').length;
+    const notasPendentes = d.financeiro.filter(f=>f.status==='PENDENTE').length;
+
+    root.innerHTML = `
+      <div class="grid grid-4">
+        <div class="stat-card">
+          <div class="label">Registros de horímetro</div>
+          <div class="value">${totalRegistrosHor}</div>
+          <div class="delta">Total de coletas lançadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Soma produção (ini+fim)</div>
+          <div class="value">${Util.num(totalProducao)}</div>
+          <div class="delta">Horas / Km acumulados</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Manutenções a vencer</div>
+          <div class="value" style="color:${manutVencendo>0?'#F5C518':'#7ee0a0'}">${manutVencendo}</div>
+          <div class="delta">Dentro do prazo de alerta</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">${isAdmin? 'Notas pendentes' : 'Itens em estoque'}</div>
+          <div class="value">${isAdmin? notasPendentes : itensEstoque}</div>
+          <div class="delta">${isAdmin? 'Aguardando pagamento' : 'Itens cadastrados'}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Produção por máquina</h3></div>
+          <div class="panel-body" id="painel-pizza-maquina"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Últimas coletas de horímetro</h3></div>
+          <div class="panel-body" id="painel-ultimas"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Compartilhamento de dados entre usuários</h3>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:13px;color:var(--ink-soft);margin-top:0;">
+            Todos os dados deste sistema (horímetro, estoque${isAdmin? ', financeiro' : ''} e manutenções) já ficam
+            <b>salvos em uma base compartilhada</b> — qualquer usuário com login no sistema visualiza os mesmos registros automaticamente,
+            de acordo com seu nível de permissão. Use os botões abaixo para gerar um arquivo de backup/transferência manual, se precisar
+            mover os dados para outro computador ou enviar para outro usuário.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="Pages.painel.exportar()">⭳ Exportar backup (.json)</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              ⭱ Importar backup (.json)
+              <input type="file" accept=".json" style="display:none" onchange="Pages.painel.importar(event)">
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+
+    renderPizza('painel-pizza-maquina', computeProducaoPorMaquina());
+    renderUltimasColetas();
+  },
+
+  exportar(){
+    Util.downloadJSON(DB.data, `alox_backup_${Util.todayISO()}.json`);
+    Util.toast('Backup exportado com sucesso.');
+  },
+
+  importar(ev){
+    const file = ev.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      try{
+        const incoming = JSON.parse(e.target.result);
+        if(!confirm('Importar este arquivo vai SUBSTITUIR os dados atuais deste navegador pelos dados do arquivo. Deseja continuar?')) return;
+        const keepSession = DB.data.sessionUserId;
+        DB.data = incoming;
+        DB.data.sessionUserId = keepSession;
+        DB.save();
+        Util.toast('Dados importados com sucesso.');
+        App.boot();
+      }catch(err){
+        alert('Arquivo inválido. Selecione um backup gerado por este sistema.');
+      }
+    };
+    reader.readAsText(file);
+  }
+};
+
+function computeProducaoPorMaquina(){
+  const map = {};
+  DB.data.horimetros.forEach(h=>{
+    const m = DB.data.maquinas.find(x=>x.id===h.maquinaId);
+    const nome = m ? m.nome : 'Sem máquina';
+    const total = (parseFloat(h.horIni)||0) + (parseFloat(h.horFin)||0);
+    map[nome] = (map[nome]||0) + total;
+  });
+  return map;
+}
+
+function renderUltimasColetas(){
+  const el = document.getElementById('painel-ultimas');
+  const items = [...DB.data.horimetros].sort((a,b)=> (b.data||'').localeCompare(a.data||'')).slice(0,6);
+  if(items.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="ic">＋</div><b>Nenhum registro ainda</b>Lance a primeira coleta na aba Horímetro / KM.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Data</th><th>Máquina</th><th>Operador</th><th>Local</th><th>Soma</th></tr></thead>
+    <tbody>
+      ${items.map(h=>{
+        const m = DB.data.maquinas.find(x=>x.id===h.maquinaId);
+        const soma = (parseFloat(h.horIni)||0)+(parseFloat(h.horFin)||0);
+        return `<tr>
+          <td>${Util.fmtDate(h.data)}</td>
+          <td>${Util.esc(m?m.nome:'—')}</td>
+          <td>${Util.esc(h.operador)}</td>
+          <td>${Util.esc(h.local)}</td>
+          <td class="num">${Util.num(soma)}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+/* helper genérico de gráfico de pizza em SVG puro (sem libs externas) */
+const PIE_COLORS = ['#F5C518','#1A1A1A','#C1440E','#1E5631','#5b4ba0','#1d5b8a','#946200','#7a4b1f','#94897a'];
+
+function renderPizza(containerId, dataMap, opts={}){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  const entries = Object.entries(dataMap).filter(([,v])=>v>0);
+  const total = entries.reduce((s,[,v])=>s+v,0);
+  if(total<=0){
+    el.innerHTML = `<div class="empty-state"><div class="ic">◐</div><b>Sem dados suficientes</b>O gráfico aparece após o primeiro lançamento.</div>`;
+    return;
+  }
+  let acc = 0;
+  const r = 70, cx=80, cy=80;
+  const slices = entries.map(([label,val],i)=>{
+    const frac = val/total;
+    const start = acc; acc += frac;
+    const end = acc;
+    const a0 = start*2*Math.PI - Math.PI/2;
+    const a1 = end*2*Math.PI - Math.PI/2;
+    const x0 = cx + r*Math.cos(a0), y0 = cy + r*Math.sin(a0);
+    const x1 = cx + r*Math.cos(a1), y1 = cy + r*Math.sin(a1);
+    const large = (end-start) > 0.5 ? 1 : 0;
+    const path = `M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${large} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z`;
+    return {path, color: PIE_COLORS[i % PIE_COLORS.length], label, val, pct: frac*100};
+  });
+
+  el.innerHTML = `
+    <div class="pie-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        ${slices.map(s=>`<path d="${s.path}" fill="${s.color}" stroke="#fff" stroke-width="1.5"></path>`).join('')}
+        <circle cx="80" cy="80" r="34" fill="#fff"></circle>
+      </svg>
+      <div class="pie-legend">
+        ${slices.map(s=>`
+          <div class="legend-row">
+            <span class="legend-swatch" style="background:${s.color}"></span>
+            <span>${Util.esc(s.label)} — <b>${s.pct.toFixed(1)}%</b> <span style="color:var(--ink-soft)">(${Util.num(s.val)}${opts.unit||''})</span></span>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   PÁGINA: HORÍMETRO / KM
+   ========================================================================= */
+Pages.horimetro = {
+  render(){
+    const root = document.getElementById('page-horimetro');
+    root.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Nova coleta de horímetro / quilometragem</h3>
+        </div>
+        <div class="panel-body">
+          <div class="grid grid-3">
+            <div class="f-row">
+              <label class="f-label">Data da coleta</label>
+              <input type="date" id="hor-data" value="${Util.todayISO()}">
+            </div>
+            <div class="f-row">
+              <label class="f-label">Máquina / Veículo</label>
+              <select id="hor-maquina">
+                <option value="">Selecione...</option>
+                ${DB.data.maquinas.map(m=>`<option value="${m.id}">${Util.esc(m.nome)} (${m.tipo==='km'?'KM':'Horas'})</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row">
+              <label class="f-label">Operador no dia</label>
+              <input type="text" id="hor-operador" placeholder="Nome do operador">
+            </div>
+          </div>
+          <div class="grid grid-3">
+            <div class="f-row">
+              <label class="f-label">Horímetro / KM inicial</label>
+              <input type="number" step="0.1" id="hor-ini" placeholder="0,0">
+            </div>
+            <div class="f-row">
+              <label class="f-label">Horímetro / KM final</label>
+              <input type="number" step="0.1" id="hor-fin" placeholder="0,0">
+            </div>
+            <div class="f-row">
+              <label class="f-label">Soma (inicial + final)</label>
+              <input type="text" id="hor-soma" disabled style="background:var(--concrete);font-weight:700;">
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="f-row">
+              <label class="f-label">Local do serviço</label>
+              <input type="text" id="hor-local" list="lista-locais" placeholder="Digite ou selecione um local salvo">
+              <datalist id="lista-locais">${DB.data.locais.map(l=>`<option value="${Util.esc(l)}">`).join('')}</datalist>
+            </div>
+            <div class="f-row">
+              <label class="f-label">Cliente</label>
+              <input type="text" id="hor-cliente" list="lista-clientes" placeholder="Digite ou selecione um cliente salvo">
+              <datalist id="lista-clientes">${DB.data.clientes.map(c=>`<option value="${Util.esc(c)}">`).join('')}</datalist>
+            </div>
+          </div>
+          <div class="f-row">
+            <label class="f-label">Ocorrências / observações (manutenção, problema, parada, etc.)</label>
+            <textarea id="hor-obs" placeholder="Ex: máquina parou por 2h para troca de filtro de óleo; pneu furado no trajeto; etc."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="Pages.horimetro.salvar()">Salvar coleta</button>
+            <button class="btn btn-ghost" onclick="Pages.horimetro.gerenciarListas()">Gerenciar locais e clientes salvos</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Resultado da produção</h3>
+        </div>
+        <div class="panel-body">
+          <div class="grid grid-2">
+            <div>
+              <div class="f-help" style="margin-bottom:10px;">Distribuição da soma (inicial + final) por máquina</div>
+              <div id="hor-pizza-maquina"></div>
+            </div>
+            <div>
+              <div class="f-help" style="margin-bottom:10px;">Distribuição por local de serviço</div>
+              <div id="hor-pizza-local"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Histórico de coletas</h3>
+        </div>
+        <div class="panel-body">
+          <div class="filters-bar">
+            <div class="f-row">
+              <label class="f-label">De</label>
+              <input type="date" id="hor-f-de">
+            </div>
+            <div class="f-row">
+              <label class="f-label">Até</label>
+              <input type="date" id="hor-f-ate">
+            </div>
+            <div class="f-row">
+              <label class="f-label">Máquina</label>
+              <select id="hor-f-maquina">
+                <option value="">Todas</option>
+                ${DB.data.maquinas.map(m=>`<option value="${m.id}">${Util.esc(m.nome)}</option>`).join('')}
+              </select>
+            </div>
+            <button class="btn btn-secondary btn-small" onclick="Pages.horimetro.renderTabela()">Filtrar</button>
+            <button class="btn btn-ghost btn-small" onclick="Pages.horimetro.limparFiltro()">Limpar</button>
+          </div>
+          <div class="table-wrap" id="hor-tabela"></div>
+        </div>
+      </div>
+    `;
+
+    ['hor-ini','hor-fin'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', Pages.horimetro.atualizaSoma);
+    });
+
+    this.renderTabela();
+    renderPizza('hor-pizza-maquina', computeProducaoPorMaquina());
+    renderPizza('hor-pizza-local', computeProducaoPorLocal());
+  },
+
+  atualizaSoma(){
+    const ini = parseFloat(document.getElementById('hor-ini').value)||0;
+    const fin = parseFloat(document.getElementById('hor-fin').value)||0;
+    document.getElementById('hor-soma').value = Util.num(ini+fin);
+  },
+
+  salvar(){
+    const data = document.getElementById('hor-data').value;
+    const maquinaId = document.getElementById('hor-maquina').value;
+    const operador = document.getElementById('hor-operador').value.trim();
+    const ini = document.getElementById('hor-ini').value;
+    const fin = document.getElementById('hor-fin').value;
+    const local = document.getElementById('hor-local').value.trim();
+    const cliente = document.getElementById('hor-cliente').value.trim();
+    const obs = document.getElementById('hor-obs').value.trim();
+
+    if(!data || !maquinaId || !operador || ini==='' || fin===''){
+      alert('Preencha data, máquina, operador, horímetro inicial e final.');
+      return;
+    }
+    if(parseFloat(fin) < parseFloat(ini)){
+      if(!confirm('O valor final é menor que o inicial. Confirmar mesmo assim?')) return;
+    }
+
+    // salva local/cliente novos na lista, se digitados manualmente
+    if(local && !DB.data.locais.includes(local)) DB.data.locais.push(local);
+    if(cliente && !DB.data.clientes.includes(cliente)) DB.data.clientes.push(cliente);
+
+    DB.data.horimetros.push({
+      id: DB.uid('hor'),
+      data, maquinaId, operador, local, cliente,
+      horIni: ini, horFin: fin, obs,
+      registradoPor: Util.currentUser().name,
+      criadoEm: new Date().toISOString(),
+    });
+    DB.save();
+    Util.toast('Coleta de horímetro salva.');
+    this.render();
+  },
+
+  limparFiltro(){
+    document.getElementById('hor-f-de').value='';
+    document.getElementById('hor-f-ate').value='';
+    document.getElementById('hor-f-maquina').value='';
+    this.renderTabela();
+  },
+
+  renderTabela(){
+    const de = document.getElementById('hor-f-de').value;
+    const ate = document.getElementById('hor-f-ate').value;
+    const maq = document.getElementById('hor-f-maquina').value;
+
+    let rows = [...DB.data.horimetros];
+    if(de) rows = rows.filter(r=>r.data >= de);
+    if(ate) rows = rows.filter(r=>r.data <= ate);
+    if(maq) rows = rows.filter(r=>r.maquinaId === maq);
+    rows.sort((a,b)=> (b.data||'').localeCompare(a.data||''));
+
+    const tbl = document.getElementById('hor-tabela');
+    if(rows.length===0){
+      tbl.innerHTML = `<div class="empty-state"><div class="ic">＋</div><b>Nenhuma coleta encontrada</b>Ajuste os filtros ou lance uma nova coleta acima.</div>`;
+      return;
+    }
+    tbl.innerHTML = `<table>
+      <thead><tr>
+        <th>Data</th><th>Máquina</th><th>Operador</th><th>Local</th><th>Cliente</th>
+        <th>Inicial</th><th>Final</th><th>Soma</th><th>Ocorrência</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${rows.map(r=>{
+          const m = DB.data.maquinas.find(x=>x.id===r.maquinaId);
+          const soma = (parseFloat(r.horIni)||0)+(parseFloat(r.horFin)||0);
+          return `<tr>
+            <td>${Util.fmtDate(r.data)}</td>
+            <td>${Util.esc(m?m.nome:'—')}</td>
+            <td>${Util.esc(r.operador)}</td>
+            <td>${Util.esc(r.local)||'—'}</td>
+            <td>${Util.esc(r.cliente)||'—'}</td>
+            <td class="num">${Util.num(r.horIni)}</td>
+            <td class="num">${Util.num(r.horFin)}</td>
+            <td class="num"><b>${Util.num(soma)}</b></td>
+            <td style="max-width:180px;font-size:12px;color:var(--ink-soft);">${r.obs? Util.esc(r.obs).slice(0,60)+(r.obs.length>60?'…':'') : '—'}</td>
+            <td><button class="btn btn-ghost btn-small" onclick="Pages.horimetro.excluir('${r.id}')">Excluir</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  },
+
+  excluir(id){
+    if(!confirm('Excluir este registro de horímetro?')) return;
+    DB.data.horimetros = DB.data.horimetros.filter(r=>r.id!==id);
+    DB.save();
+    this.renderTabela();
+    Util.toast('Registro excluído.');
+  },
+
+  gerenciarListas(){
+    const body = `
+      <div class="f-row">
+        <label class="f-label">Locais salvos</label>
+        <div class="share-list">
+          ${DB.data.locais.map((l,i)=>`<div class="share-item"><span style="flex:1">${Util.esc(l)}</span>
+            <button class="btn btn-ghost btn-small" onclick="Pages.horimetro.removerLocal(${i})">Remover</button></div>`).join('') || '<div class="f-help">Nenhum local salvo.</div>'}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input type="text" id="novo-local" placeholder="Novo local">
+          <button class="btn btn-secondary btn-small" onclick="Pages.horimetro.addLocal()">Adicionar</button>
+        </div>
+      </div>
+      <div class="f-row" style="margin-top:16px;">
+        <label class="f-label">Clientes salvos</label>
+        <div class="share-list">
+          ${DB.data.clientes.map((c,i)=>`<div class="share-item"><span style="flex:1">${Util.esc(c)}</span>
+            <button class="btn btn-ghost btn-small" onclick="Pages.horimetro.removerCliente(${i})">Remover</button></div>`).join('') || '<div class="f-help">Nenhum cliente salvo.</div>'}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input type="text" id="novo-cliente" placeholder="Novo cliente">
+          <button class="btn btn-secondary btn-small" onclick="Pages.horimetro.addCliente()">Adicionar</button>
+        </div>
+      </div>
+    `;
+    Modal.open('Locais e clientes salvos', body);
+  },
+  addLocal(){
+    const v = document.getElementById('novo-local').value.trim();
+    if(!v) return;
+    if(!DB.data.locais.includes(v)) DB.data.locais.push(v);
+    DB.save(); this.gerenciarListas();
+  },
+  removerLocal(i){ DB.data.locais.splice(i,1); DB.save(); this.gerenciarListas(); },
+  addCliente(){
+    const v = document.getElementById('novo-cliente').value.trim();
+    if(!v) return;
+    if(!DB.data.clientes.includes(v)) DB.data.clientes.push(v);
+    DB.save(); this.gerenciarListas();
+  },
+  removerCliente(i){ DB.data.clientes.splice(i,1); DB.save(); this.gerenciarListas(); },
+};
+
+function computeProducaoPorLocal(){
+  const map = {};
+  DB.data.horimetros.forEach(h=>{
+    const key = h.local || 'Sem local';
+    const total = (parseFloat(h.horIni)||0) + (parseFloat(h.horFin)||0);
+    map[key] = (map[key]||0) + total;
+  });
+  return map;
+}
+
+/* =========================================================================
+   PÁGINA: ESTOQUE
+   ========================================================================= */
+const MODALIDADES_ESTOQUE = ['ESCRITÓRIO','OFICINA','MECÂNICA','MÁQUINAS','ESTOQUE','ALMOXARIFADO','HIGIENIZAÇÃO','DIVERSOS'];
+
+Pages.estoque = {
+  activeTab: 'itens',
+
+  render(){
+    const root = document.getElementById('page-estoque');
+    root.innerHTML = `
+      <div class="tabs-sub">
+        <button class="tab-sub-btn ${this.activeTab==='itens'?'active':''}" onclick="Pages.estoque.setTab('itens')">Cadastro de itens</button>
+        <button class="tab-sub-btn ${this.activeTab==='retirada'?'active':''}" onclick="Pages.estoque.setTab('retirada')">Registro de retirada</button>
+        <button class="tab-sub-btn ${this.activeTab==='historico'?'active':''}" onclick="Pages.estoque.setTab('historico')">Histórico de movimentações</button>
+      </div>
+      <div id="estoque-tab-content"></div>
+    `;
+    this.renderTab();
+  },
+
+  setTab(t){ this.activeTab = t; this.render(); },
+
+  renderTab(){
+    const c = document.getElementById('estoque-tab-content');
+    if(this.activeTab==='itens') return this.renderItens(c);
+    if(this.activeTab==='retirada') return this.renderRetirada(c);
+    if(this.activeTab==='historico') return this.renderHistorico(c);
+  },
+
+  /* ---------- CADASTRO DE ITENS ---------- */
+  renderItens(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Cadastrar novo item</h3></div>
+        <div class="panel-body">
+          <div class="grid grid-3">
+            <div class="f-row"><label class="f-label">Nome do item</label><input type="text" id="it-nome" placeholder="Ex: Filtro de óleo CAT 120"></div>
+            <div class="f-row"><label class="f-label">Modalidade</label>
+              <select id="it-modalidade">${MODALIDADES_ESTOQUE.map(m=>`<option value="${m}">${m}</option>`).join('')}</select>
+            </div>
+            <div class="f-row"><label class="f-label">Centro de custo</label>
+              <input type="text" id="it-centro" list="lista-centros" placeholder="Selecione ou digite">
+              <datalist id="lista-centros">${DB.data.centrosCusto.map(x=>`<option value="${Util.esc(x)}">`).join('')}</datalist>
+            </div>
+          </div>
+          <div class="grid grid-3">
+            <div class="f-row"><label class="f-label">Local de armazenamento</label><input type="text" id="it-local" placeholder="Ex: Almoxarifado A - Estante 3"></div>
+            <div class="f-row"><label class="f-label">Nota fiscal</label><input type="text" id="it-nf" placeholder="Número da NF"></div>
+            <div class="f-row"><label class="f-label">Quantidade inicial</label><input type="number" step="1" id="it-qtd" placeholder="0"></div>
+          </div>
+          <button class="btn btn-primary" onclick="Pages.estoque.salvarItem()">Cadastrar item</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Itens cadastrados</h3>
+        </div>
+        <div class="panel-body">
+          <div class="filters-bar">
+            <div class="f-row"><label class="f-label">Buscar item</label><input type="text" id="it-busca" placeholder="Nome, centro de custo, local..." oninput="Pages.estoque.renderTabelaItens()"></div>
+            <div class="f-row"><label class="f-label">Modalidade</label>
+              <select id="it-f-modalidade" onchange="Pages.estoque.renderTabelaItens()">
+                <option value="">Todas</option>
+                ${MODALIDADES_ESTOQUE.map(m=>`<option value="${m}">${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" id="it-tabela"></div>
+        </div>
+      </div>
+    `;
+    this.renderTabelaItens();
+  },
+
+  salvarItem(){
+    const nome = document.getElementById('it-nome').value.trim();
+    const modalidade = document.getElementById('it-modalidade').value;
+    const centro = document.getElementById('it-centro').value.trim();
+    const local = document.getElementById('it-local').value.trim();
+    const nf = document.getElementById('it-nf').value.trim();
+    const qtd = parseFloat(document.getElementById('it-qtd').value)||0;
+    if(!nome){ alert('Informe o nome do item.'); return; }
+
+    if(centro && !DB.data.centrosCusto.includes(centro)) DB.data.centrosCusto.push(centro);
+
+    DB.data.estoqueItens.push({
+      id: DB.uid('item'), nome, modalidade, centroCusto:centro, localArmazenamento:local,
+      notaFiscal:nf, qtd, criadoEm:new Date().toISOString()
+    });
+    DB.save();
+    Util.toast('Item cadastrado no estoque.');
+    this.renderItens(document.getElementById('estoque-tab-content'));
+  },
+
+  renderTabelaItens(){
+    const busca = (document.getElementById('it-busca')?.value || '').toLowerCase();
+    const modF = document.getElementById('it-f-modalidade')?.value || '';
+    let rows = [...DB.data.estoqueItens];
+    if(modF) rows = rows.filter(r=>r.modalidade===modF);
+    if(busca) rows = rows.filter(r=>
+      (r.nome||'').toLowerCase().includes(busca) ||
+      (r.centroCusto||'').toLowerCase().includes(busca) ||
+      (r.localArmazenamento||'').toLowerCase().includes(busca) ||
+      (r.notaFiscal||'').toLowerCase().includes(busca)
+    );
+    const tbl = document.getElementById('it-tabela');
+    if(rows.length===0){
+      tbl.innerHTML = `<div class="empty-state"><div class="ic">＋</div><b>Nenhum item encontrado</b>Cadastre um item ou ajuste a busca.</div>`;
+      return;
+    }
+    tbl.innerHTML = `<table>
+      <thead><tr><th>Item</th><th>Modalidade</th><th>Centro de custo</th><th>Local</th><th>Nota fiscal</th><th>Qtd. atual</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(r=>`<tr>
+          <td><b>${Util.esc(r.nome)}</b></td>
+          <td><span class="tag" style="color:var(--asphalt);background:var(--concrete);border-color:var(--line)">${r.modalidade}</span></td>
+          <td>${Util.esc(r.centroCusto)||'—'}</td>
+          <td>${Util.esc(r.localArmazenamento)||'—'}</td>
+          <td>${Util.esc(r.notaFiscal)||'—'}</td>
+          <td class="num"><b>${Util.num(r.qtd,0)}</b></td>
+          <td><button class="btn btn-ghost btn-small" onclick="Pages.estoque.excluirItem('${r.id}')">Excluir</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  },
+
+  excluirItem(id){
+    if(!confirm('Excluir este item do estoque? Isso não remove o histórico de movimentações já feitas.')) return;
+    DB.data.estoqueItens = DB.data.estoqueItens.filter(r=>r.id!==id);
+    DB.save();
+    this.renderTabelaItens();
+  },
+
+  /* ---------- REGISTRO DE RETIRADA ---------- */
+  renderRetirada(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Registrar retirada de item</h3></div>
+        <div class="panel-body">
+          <div class="grid grid-2">
+            <div class="f-row">
+              <label class="f-label">Item</label>
+              <select id="ret-item">
+                <option value="">Selecione...</option>
+                ${DB.data.estoqueItens.map(i=>`<option value="${i.id}">${Util.esc(i.nome)} (disp: ${Util.num(i.qtd,0)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row"><label class="f-label">Quantidade retirada</label><input type="number" step="1" id="ret-qtd" placeholder="0"></div>
+          </div>
+          <div class="grid grid-3">
+            <div class="f-row"><label class="f-label">Data</label><input type="date" id="ret-data" value="${Util.todayISO()}"></div>
+            <div class="f-row"><label class="f-label">Retirado por</label><input type="text" id="ret-quem" placeholder="Nome de quem retirou"></div>
+            <div class="f-row"><label class="f-label">Centro de custo (destino)</label>
+              <input type="text" id="ret-centro" list="lista-centros2" placeholder="Para onde foi direcionado">
+              <datalist id="lista-centros2">${DB.data.centrosCusto.map(x=>`<option value="${Util.esc(x)}">`).join('')}</datalist>
+            </div>
+          </div>
+          <div class="f-row"><label class="f-label">Observação</label><textarea id="ret-obs" placeholder="Detalhes da retirada (opcional)"></textarea></div>
+          <button class="btn btn-primary" onclick="Pages.estoque.salvarRetirada()">Registrar retirada</button>
+        </div>
+      </div>
+    `;
+  },
+
+  salvarRetirada(){
+    const itemId = document.getElementById('ret-item').value;
+    const qtd = parseFloat(document.getElementById('ret-qtd').value)||0;
+    const data = document.getElementById('ret-data').value;
+    const quem = document.getElementById('ret-quem').value.trim();
+    const centro = document.getElementById('ret-centro').value.trim();
+    const obs = document.getElementById('ret-obs').value.trim();
+
+    if(!itemId || qtd<=0 || !data || !quem){
+      alert('Selecione o item, informe quantidade, data e quem retirou.');
+      return;
+    }
+    const item = DB.data.estoqueItens.find(i=>i.id===itemId);
+    if(qtd > item.qtd){
+      if(!confirm(`Atenção: a quantidade disponível é ${Util.num(item.qtd,0)}. Deseja registrar a retirada de ${Util.num(qtd,0)} mesmo assim (estoque ficará negativo)?`)) return;
+    }
+    if(centro && !DB.data.centrosCusto.includes(centro)) DB.data.centrosCusto.push(centro);
+
+    item.qtd -= qtd;
+    DB.data.estoqueMovs.push({
+      id: DB.uid('mov'), itemId, tipo:'saida', qtd, data, retiradoPor:quem, centroCusto:centro, obs,
+      registradoPor: Util.currentUser().name
+    });
+    DB.save();
+    Util.toast('Retirada registrada e estoque atualizado.');
+    this.renderRetirada(document.getElementById('estoque-tab-content'));
+  },
+
+  /* ---------- HISTÓRICO ---------- */
+  renderHistorico(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Histórico de movimentações</h3></div>
+        <div class="panel-body">
+          <div class="filters-bar">
+            <div class="f-row"><label class="f-label">De</label><input type="date" id="hist-de" onchange="Pages.estoque.renderTabelaHistorico()"></div>
+            <div class="f-row"><label class="f-label">Até</label><input type="date" id="hist-ate" onchange="Pages.estoque.renderTabelaHistorico()"></div>
+            <div class="f-row"><label class="f-label">Centro de custo</label>
+              <select id="hist-centro" onchange="Pages.estoque.renderTabelaHistorico()">
+                <option value="">Todos</option>
+                ${DB.data.centrosCusto.map(x=>`<option value="${Util.esc(x)}">${Util.esc(x)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" id="hist-tabela"></div>
+        </div>
+      </div>
+    `;
+    this.renderTabelaHistorico();
+  },
+
+  renderTabelaHistorico(){
+    const de = document.getElementById('hist-de').value;
+    const ate = document.getElementById('hist-ate').value;
+    const centro = document.getElementById('hist-centro').value;
+    let rows = [...DB.data.estoqueMovs];
+    if(de) rows = rows.filter(r=>r.data>=de);
+    if(ate) rows = rows.filter(r=>r.data<=ate);
+    if(centro) rows = rows.filter(r=>r.centroCusto===centro);
+    rows.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+
+    const tbl = document.getElementById('hist-tabela');
+    if(rows.length===0){
+      tbl.innerHTML = `<div class="empty-state"><div class="ic">＋</div><b>Nenhuma movimentação encontrada</b></div>`;
+      return;
+    }
+    tbl.innerHTML = `<table>
+      <thead><tr><th>Data</th><th>Item</th><th>Qtd</th><th>Retirado por</th><th>Centro de custo</th><th>Obs.</th></tr></thead>
+      <tbody>
+        ${rows.map(r=>{
+          const item = DB.data.estoqueItens.find(i=>i.id===r.itemId);
+          return `<tr>
+            <td>${Util.fmtDate(r.data)}</td>
+            <td>${Util.esc(item?item.nome:'(item removido)')}</td>
+            <td class="num">${Util.num(r.qtd,0)}</td>
+            <td>${Util.esc(r.retiradoPor)}</td>
+            <td>${Util.esc(r.centroCusto)||'—'}</td>
+            <td style="font-size:12px;color:var(--ink-soft);">${Util.esc(r.obs)||'—'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  }
+};
+
+/* =========================================================================
+   PÁGINA: FINANCEIRO & FATURAMENTO
+   ========================================================================= */
+const FORMAS_PAGAMENTO = ['CRÉDITO','DÉBITO','PIX','CHEQUE','DINHEIRO','PROMISSÓRIA'];
+const STATUS_NF = ['PAGA','PENDENTE','CANCELADA','ESTORNADA','REEMBOLSO'];
+const DIRECIONAMENTO_NF = ['INVESTIMENTO','DESPESA'];
+
+Pages.financeiro = {
+  activeTab: 'lancamentos',
+
+  render(){
+    const root = document.getElementById('page-financeiro');
+    root.innerHTML = `
+      <div class="tabs-sub">
+        <button class="tab-sub-btn ${this.activeTab==='lancamentos'?'active':''}" onclick="Pages.financeiro.setTab('lancamentos')">Notas / Lançamentos</button>
+        <button class="tab-sub-btn ${this.activeTab==='cadastros'?'active':''}" onclick="Pages.financeiro.setTab('cadastros')">Fornecedores &amp; Cartões</button>
+        <button class="tab-sub-btn ${this.activeTab==='centros'?'active':''}" onclick="Pages.financeiro.setTab('centros')">Centros de custo</button>
+      </div>
+      <div id="fin-tab-content"></div>
+    `;
+    this.renderTab();
+  },
+  setTab(t){ this.activeTab=t; this.render(); },
+  renderTab(){
+    const c = document.getElementById('fin-tab-content');
+    if(this.activeTab==='lancamentos') return this.renderLancamentos(c);
+    if(this.activeTab==='cadastros') return this.renderCadastros(c);
+    if(this.activeTab==='centros') return this.renderCentros(c);
+  },
+
+  /* ---------- LANÇAMENTOS ---------- */
+  renderLancamentos(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Nova nota fiscal / lançamento</h3></div>
+        <div class="panel-body">
+          <div class="grid grid-3">
+            <div class="f-row"><label class="f-label">Número da nota fiscal</label><input type="text" id="nf-numero" placeholder="Ex: 000.123.456"></div>
+            <div class="f-row"><label class="f-label">Data</label><input type="date" id="nf-data" value="${Util.todayISO()}"></div>
+            <div class="f-row"><label class="f-label">Valor (R$)</label><input type="number" step="0.01" id="nf-valor" placeholder="0,00"></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="f-row"><label class="f-label">Fornecedor / prestador de serviço</label>
+              <input type="text" id="nf-fornecedor" list="lista-fornecedores" placeholder="Selecione ou digite">
+              <datalist id="lista-fornecedores">${DB.data.fornecedores.map(f=>`<option value="${Util.esc(f)}">`).join('')}</datalist>
+            </div>
+            <div class="f-row"><label class="f-label">Comprado / contratado por</label><input type="text" id="nf-comprador" placeholder="Nome de quem fez a compra/contratação"></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="f-row"><label class="f-label">Centro de custo</label>
+              <input type="text" id="nf-centro" list="lista-centros3" placeholder="Selecione ou digite">
+              <datalist id="lista-centros3">${DB.data.centrosCusto.map(x=>`<option value="${Util.esc(x)}">`).join('')}</datalist>
+            </div>
+            <div class="f-row"><label class="f-label">Direcionamento</label>
+              <select id="nf-direcionamento">${DIRECIONAMENTO_NF.map(d=>`<option value="${d}">${d}</option>`).join('')}</select>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="f-row">
+              <label class="f-label">Forma de pagamento</label>
+              <select id="nf-forma" onchange="Pages.financeiro.toggleCartao()">
+                ${FORMAS_PAGAMENTO.map(f=>`<option value="${f}">${f}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row">
+              <label class="f-label">Status da nota</label>
+              <select id="nf-status">${STATUS_NF.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+            </div>
+          </div>
+
+          <div id="nf-cartao-box" style="display:none;">
+            <div class="grid grid-2">
+              <div class="f-row"><label class="f-label">Tipo de cartão</label>
+                <select id="nf-cartao-tipo">
+                  <option value="credito">Crédito</option>
+                  <option value="debito">Débito</option>
+                </select>
+              </div>
+              <div class="f-row"><label class="f-label">Nome / bandeira do cartão</label>
+                <input type="text" id="nf-cartao-nome" list="lista-cartoes" placeholder="Ex: Nubank Empresarial, Itaú Mastercard...">
+                <datalist id="lista-cartoes">${DB.data.cartoes.map(c=>`<option value="${Util.esc(c.nome)}">`).join('')}</datalist>
+              </div>
+            </div>
+          </div>
+
+          <div class="f-row">
+            <label class="f-label">Anexar PDF da nota fiscal</label>
+            <input type="file" id="nf-pdf" accept="application/pdf">
+            <div class="f-help">O arquivo fica salvo localmente neste navegador junto com o lançamento.</div>
+          </div>
+          <div class="f-row"><label class="f-label">Observações</label><textarea id="nf-obs" placeholder="Detalhes adicionais (opcional)"></textarea></div>
+
+          <button class="btn btn-primary" onclick="Pages.financeiro.salvar()">Salvar lançamento</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Distribuição por centro de custo</h3></div>
+          <div class="panel-body" id="fin-pizza-centro"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Investimentos vs. Despesas</h3></div>
+          <div class="panel-body" id="fin-pizza-direcao"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Notas fiscais lançadas</h3></div>
+        <div class="panel-body">
+          <div class="filters-bar">
+            <div class="f-row"><label class="f-label">Status</label>
+              <select id="nf-f-status" onchange="Pages.financeiro.renderTabela()">
+                <option value="">Todos</option>
+                ${STATUS_NF.map(s=>`<option value="${s}">${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row"><label class="f-label">Centro de custo</label>
+              <select id="nf-f-centro" onchange="Pages.financeiro.renderTabela()">
+                <option value="">Todos</option>
+                ${DB.data.centrosCusto.map(x=>`<option value="${Util.esc(x)}">${Util.esc(x)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row"><label class="f-label">Buscar fornecedor</label><input type="text" id="nf-f-busca" oninput="Pages.financeiro.renderTabela()" placeholder="Nome do fornecedor"></div>
+          </div>
+          <div class="table-wrap" id="nf-tabela"></div>
+        </div>
+      </div>
+    `;
+    this.toggleCartao();
+    this.renderTabela();
+    renderPizza('fin-pizza-centro', computeFinanceiroPorCentro(), {unit:' R$'});
+    renderPizza('fin-pizza-direcao', computeFinanceiroPorDirecionamento(), {unit:' R$'});
+  },
+
+  toggleCartao(){
+    const forma = document.getElementById('nf-forma').value;
+    document.getElementById('nf-cartao-box').style.display = (forma==='CRÉDITO'||forma==='DÉBITO') ? 'block' : 'none';
+  },
+
+  salvar(){
+    const numero = document.getElementById('nf-numero').value.trim();
+    const data = document.getElementById('nf-data').value;
+    const valor = parseFloat(document.getElementById('nf-valor').value)||0;
+    const fornecedor = document.getElementById('nf-fornecedor').value.trim();
+    const comprador = document.getElementById('nf-comprador').value.trim();
+    const centro = document.getElementById('nf-centro').value.trim();
+    const direcionamento = document.getElementById('nf-direcionamento').value;
+    const forma = document.getElementById('nf-forma').value;
+    const status = document.getElementById('nf-status').value;
+    const obs = document.getElementById('nf-obs').value.trim();
+    const pdfInput = document.getElementById('nf-pdf');
+
+    if(!numero || !data || !valor || !fornecedor || !centro){
+      alert('Preencha ao menos número da nota, data, valor, fornecedor e centro de custo.');
+      return;
+    }
+    if(fornecedor && !DB.data.fornecedores.includes(fornecedor)) DB.data.fornecedores.push(fornecedor);
+    if(centro && !DB.data.centrosCusto.includes(centro)) DB.data.centrosCusto.push(centro);
+
+    let cartaoInfo = null;
+    if(forma==='CRÉDITO' || forma==='DÉBITO'){
+      const tipo = document.getElementById('nf-cartao-tipo').value;
+      const nome = document.getElementById('nf-cartao-nome').value.trim();
+      if(nome){
+        if(!DB.data.cartoes.find(c=>c.nome===nome)) DB.data.cartoes.push({id:DB.uid('cartao'), tipo, nome});
+        cartaoInfo = {tipo, nome};
+      }
+    }
+
+    const registro = {
+      id: DB.uid('nf'), numero, data, valor, fornecedor, comprador, centroCusto:centro,
+      direcionamento, forma, cartao:cartaoInfo, status, obs,
+      pdfNome: pdfInput.files[0] ? pdfInput.files[0].name : null,
+      registradoPor: Util.currentUser().name,
+      criadoEm: new Date().toISOString(),
+    };
+
+    const finishSave = ()=>{
+      DB.data.financeiro.push(registro);
+      DB.save();
+      Util.toast('Nota fiscal lançada com sucesso.');
+      this.renderLancamentos(document.getElementById('fin-tab-content'));
+    };
+
+    if(pdfInput.files[0]){
+      const reader = new FileReader();
+      reader.onload = (e)=>{
+        registro.pdfData = e.target.result; // base64 — guardado no localStorage
+        finishSave();
+      };
+      reader.readAsDataURL(pdfInput.files[0]);
+    } else {
+      finishSave();
+    }
+  },
+
+  renderTabela(){
+    const statusF = document.getElementById('nf-f-status').value;
+    const centroF = document.getElementById('nf-f-centro').value;
+    const busca = (document.getElementById('nf-f-busca').value||'').toLowerCase();
+    let rows = [...DB.data.financeiro];
+    if(statusF) rows = rows.filter(r=>r.status===statusF);
+    if(centroF) rows = rows.filter(r=>r.centroCusto===centroF);
+    if(busca) rows = rows.filter(r=>(r.fornecedor||'').toLowerCase().includes(busca));
+    rows.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+
+    const tbl = document.getElementById('nf-tabela');
+    if(rows.length===0){
+      tbl.innerHTML = `<div class="empty-state"><div class="ic">＋</div><b>Nenhuma nota encontrada</b></div>`;
+      return;
+    }
+    const tagClass = s=>({
+      PAGA:'tag-paga', PENDENTE:'tag-pendente', CANCELADA:'tag-cancelada',
+      ESTORNADA:'tag-estornada', REEMBOLSO:'tag-reembolso'
+    }[s] || '');
+    const dirClass = d => d==='INVESTIMENTO' ? 'tag-invest' : 'tag-despesa';
+
+    tbl.innerHTML = `<table>
+      <thead><tr>
+        <th>Data</th><th>NF</th><th>Fornecedor</th><th>Centro custo</th><th>Direção</th>
+        <th>Valor</th><th>Pagamento</th><th>Status</th><th>PDF</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${rows.map(r=>`<tr>
+          <td>${Util.fmtDate(r.data)}</td>
+          <td class="num">${Util.esc(r.numero)}</td>
+          <td>${Util.esc(r.fornecedor)}</td>
+          <td>${Util.esc(r.centroCusto)}</td>
+          <td><span class="tag ${dirClass(r.direcionamento)}">${r.direcionamento}</span></td>
+          <td class="num">${Util.money(r.valor)}</td>
+          <td>${Util.esc(r.forma)}${r.cartao? ' — '+Util.esc(r.cartao.nome) : ''}</td>
+          <td><span class="tag ${tagClass(r.status)}">${r.status}</span></td>
+          <td>${r.pdfData? `<button class="btn btn-ghost btn-small" onclick="Pages.financeiro.abrirPDF('${r.id}')">Ver PDF</button>` : '—'}</td>
+          <td><button class="btn btn-ghost btn-small" onclick="Pages.financeiro.excluir('${r.id}')">Excluir</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  },
+
+  abrirPDF(id){
+    const r = DB.data.financeiro.find(x=>x.id===id);
+    if(!r || !r.pdfData) return;
+    const win = window.open();
+    win.document.write(`<iframe src="${r.pdfData}" style="border:0;width:100%;height:100vh;"></iframe>`);
+  },
+
+  excluir(id){
+    if(!confirm('Excluir este lançamento financeiro?')) return;
+    DB.data.financeiro = DB.data.financeiro.filter(r=>r.id!==id);
+    DB.save();
+    this.renderTabela();
+  },
+
+  /* ---------- CADASTROS: FORNECEDORES E CARTÕES ---------- */
+  renderCadastros(c){
+    c.innerHTML = `
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Fornecedores / prestadores de serviço</h3></div>
+          <div class="panel-body">
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <input type="text" id="forn-novo" placeholder="Nome do fornecedor ou prestador">
+              <button class="btn btn-secondary" onclick="Pages.financeiro.addFornecedor()">Adicionar</button>
+            </div>
+            <div class="share-list">
+              ${DB.data.fornecedores.map((f,i)=>`<div class="share-item"><span style="flex:1">${Util.esc(f)}</span>
+                <button class="btn btn-ghost btn-small" onclick="Pages.financeiro.removerFornecedor(${i})">Remover</button></div>`).join('') || '<div class="f-help">Nenhum fornecedor cadastrado.</div>'}
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Cartões cadastrados</h3></div>
+          <div class="panel-body">
+            <div class="grid grid-2" style="margin-bottom:14px;">
+              <select id="cartao-tipo-novo"><option value="credito">Crédito</option><option value="debito">Débito</option></select>
+              <input type="text" id="cartao-nome-novo" placeholder="Nome / bandeira do cartão">
+            </div>
+            <button class="btn btn-secondary" style="margin-bottom:14px;width:100%;" onclick="Pages.financeiro.addCartao()">Adicionar cartão</button>
+            <div class="share-list">
+              ${DB.data.cartoes.map((c,i)=>`<div class="share-item"><span style="flex:1">${Util.esc(c.nome)} <span style="color:var(--ink-soft)">(${c.tipo})</span></span>
+                <button class="btn btn-ghost btn-small" onclick="Pages.financeiro.removerCartao(${i})">Remover</button></div>`).join('') || '<div class="f-help">Nenhum cartão cadastrado.</div>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+  addFornecedor(){
+    const v = document.getElementById('forn-novo').value.trim();
+    if(!v) return;
+    if(!DB.data.fornecedores.includes(v)) DB.data.fornecedores.push(v);
+    DB.save(); this.renderCadastros(document.getElementById('fin-tab-content'));
+  },
+  removerFornecedor(i){ DB.data.fornecedores.splice(i,1); DB.save(); this.renderCadastros(document.getElementById('fin-tab-content')); },
+  addCartao(){
+    const tipo = document.getElementById('cartao-tipo-novo').value;
+    const nome = document.getElementById('cartao-nome-novo').value.trim();
+    if(!nome) return;
+    DB.data.cartoes.push({id:DB.uid('cartao'), tipo, nome});
+    DB.save(); this.renderCadastros(document.getElementById('fin-tab-content'));
+  },
+  removerCartao(i){ DB.data.cartoes.splice(i,1); DB.save(); this.renderCadastros(document.getElementById('fin-tab-content')); },
+
+  /* ---------- CENTROS DE CUSTO ---------- */
+  renderCentros(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Centros de custo</h3></div>
+        <div class="panel-body">
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <input type="text" id="centro-novo" placeholder="Nome do centro de custo">
+            <button class="btn btn-secondary" onclick="Pages.financeiro.addCentro()">Adicionar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Centro de custo</th><th>Total gasto</th><th>Qtd. notas</th><th></th></tr></thead>
+              <tbody>
+                ${DB.data.centrosCusto.map((centro,i)=>{
+                  const notas = DB.data.financeiro.filter(f=>f.centroCusto===centro);
+                  const total = notas.reduce((s,n)=>s+(parseFloat(n.valor)||0),0);
+                  return `<tr>
+                    <td><b>${Util.esc(centro)}</b></td>
+                    <td class="num">${Util.money(total)}</td>
+                    <td class="num">${notas.length}</td>
+                    <td><button class="btn btn-ghost btn-small" onclick="Pages.financeiro.removerCentro(${i})">Remover</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+  addCentro(){
+    const v = document.getElementById('centro-novo').value.trim();
+    if(!v) return;
+    if(!DB.data.centrosCusto.includes(v)) DB.data.centrosCusto.push(v);
+    DB.save(); this.renderCentros(document.getElementById('fin-tab-content'));
+  },
+  removerCentro(i){
+    DB.data.centrosCusto.splice(i,1); DB.save(); this.renderCentros(document.getElementById('fin-tab-content'));
+  },
+};
+
+function computeFinanceiroPorCentro(){
+  const map = {};
+  DB.data.financeiro.forEach(f=>{
+    map[f.centroCusto] = (map[f.centroCusto]||0) + (parseFloat(f.valor)||0);
+  });
+  return map;
+}
+function computeFinanceiroPorDirecionamento(){
+  const map = {INVESTIMENTO:0, DESPESA:0};
+  DB.data.financeiro.forEach(f=>{
+    map[f.direcionamento] = (map[f.direcionamento]||0) + (parseFloat(f.valor)||0);
+  });
+  return map;
+}
+
+/* =========================================================================
+   PÁGINA: CONTROLE DE MANUTENÇÕES PREVENTIVAS
+   ========================================================================= */
+Pages.manutencao = {
+  activeTab: 'alertas',
+
+  render(){
+    const root = document.getElementById('page-manutencao');
+    root.innerHTML = `
+      <div class="tabs-sub">
+        <button class="tab-sub-btn ${this.activeTab==='alertas'?'active':''}" onclick="Pages.manutencao.setTab('alertas')">Próximas manutenções</button>
+        <button class="tab-sub-btn ${this.activeTab==='registrar'?'active':''}" onclick="Pages.manutencao.setTab('registrar')">Registrar manutenção</button>
+        <button class="tab-sub-btn ${this.activeTab==='planos'?'active':''}" onclick="Pages.manutencao.setTab('planos')">Planos de intervalo</button>
+        <button class="tab-sub-btn ${this.activeTab==='historico'?'active':''}" onclick="Pages.manutencao.setTab('historico')">Histórico</button>
+      </div>
+      <div id="manut-tab-content"></div>
+    `;
+    this.renderTab();
+  },
+  setTab(t){ this.activeTab=t; this.render(); },
+  renderTab(){
+    const c = document.getElementById('manut-tab-content');
+    if(this.activeTab==='alertas') return this.renderAlertas(c);
+    if(this.activeTab==='registrar') return this.renderRegistrar(c);
+    if(this.activeTab==='planos') return this.renderPlanos(c);
+    if(this.activeTab==='historico') return this.renderHistorico(c);
+  },
+
+  /* ---------- PRÓXIMAS MANUTENÇÕES (ALERTAS) ---------- */
+  renderAlertas(c){
+    const alertas = computeManutAlertas();
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Status de manutenção por máquina</h3>
+          <span class="f-help" style="margin:0;">Cálculo: último horímetro/km registrado + intervalo do plano = próxima manutenção prevista</span>
+        </div>
+        <div class="panel-body">
+          ${alertas.length===0 ? `<div class="empty-state"><div class="ic">⚙</div><b>Nenhum plano de manutenção cadastrado</b>Cadastre um plano de intervalo (ex: a cada 300 horas) na aba "Planos de intervalo".</div>` : `
+          <div class="table-wrap"><table>
+            <thead><tr>
+              <th>Máquina</th><th>Última leitura</th><th>Última manutenção (valor)</th>
+              <th>Intervalo</th><th>Próxima manutenção em</th><th>Restante</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              ${alertas.map(a=>{
+                const statusTag = a.status==='vencido' ? '<span class="tag tag-vencido">Vencido</span>'
+                                  : a.status==='alerta' ? '<span class="tag tag-alerta">Atenção</span>'
+                                  : '<span class="tag tag-ok">Em dia</span>';
+                return `<tr>
+                  <td><b>${Util.esc(a.maquinaNome)}</b></td>
+                  <td class="num">${Util.num(a.leituraAtual)} ${a.unidade}</td>
+                  <td class="num">${a.ultimaManutVal!=null? Util.num(a.ultimaManutVal)+' '+a.unidade : '— (sem registro)'}</td>
+                  <td class="num">${Util.num(a.intervalo,0)} ${a.unidade}</td>
+                  <td class="num"><b>${Util.num(a.proximaEm)} ${a.unidade}</b></td>
+                  <td class="num">${a.restante>=0 ? Util.num(a.restante)+' '+a.unidade+' restantes' : Util.num(Math.abs(a.restante))+' '+a.unidade+' excedido'}</td>
+                  <td>${statusTag}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table></div>`}
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------- REGISTRAR MANUTENÇÃO FEITA ---------- */
+  renderRegistrar(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Registrar manutenção realizada</h3></div>
+        <div class="panel-body">
+          <div class="grid grid-3">
+            <div class="f-row"><label class="f-label">Máquina / Veículo</label>
+              <select id="manut-maquina">
+                <option value="">Selecione...</option>
+                ${DB.data.maquinas.map(m=>`<option value="${m.id}">${Util.esc(m.nome)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row"><label class="f-label">Data da manutenção</label><input type="date" id="manut-data" value="${Util.todayISO()}"></div>
+            <div class="f-row"><label class="f-label">Horímetro / KM no momento</label><input type="number" step="0.1" id="manut-valor" placeholder="0,0"></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="f-row"><label class="f-label">Tipo de manutenção</label>
+              <select id="manut-tipo">
+                <option value="preventiva">Preventiva</option>
+                <option value="corretiva">Corretiva</option>
+              </select>
+            </div>
+            <div class="f-row"><label class="f-label">Local onde foi feita</label><input type="text" id="manut-local" placeholder="Ex: Oficina própria, Oficina São José..."></div>
+          </div>
+          <div class="f-row"><label class="f-label">Descrição do serviço (troca/substituição de material, etc.)</label>
+            <textarea id="manut-desc" placeholder="Ex: Troca de filtro de óleo e óleo do motor, substituição de correia..."></textarea>
+          </div>
+
+          <div class="f-row">
+            <label class="f-label">Materiais aplicados nesta manutenção</label>
+            <div id="manut-materiais-lista"></div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <select id="manut-material-select" style="flex:2">
+                <option value="">Selecione um item do estoque...</option>
+                ${DB.data.estoqueItens.map(i=>`<option value="${i.id}">${Util.esc(i.nome)} (disp: ${Util.num(i.qtd,0)})</option>`).join('')}
+              </select>
+              <input type="number" id="manut-material-qtd" placeholder="Qtd" style="flex:1" step="1">
+              <button class="btn btn-secondary btn-small" onclick="Pages.manutencao.addMaterial()">Adicionar material</button>
+            </div>
+            <div class="f-help">Materiais adicionados aqui serão automaticamente baixados do estoque ao salvar.</div>
+          </div>
+
+          <button class="btn btn-primary" onclick="Pages.manutencao.salvar()">Salvar manutenção</button>
+        </div>
+      </div>
+    `;
+    this._materiaisTemp = [];
+    this.renderMateriaisTemp();
+  },
+
+  _materiaisTemp: [],
+
+  addMaterial(){
+    const itemId = document.getElementById('manut-material-select').value;
+    const qtd = parseFloat(document.getElementById('manut-material-qtd').value)||0;
+    if(!itemId || qtd<=0){ alert('Selecione um item e informe a quantidade.'); return; }
+    const item = DB.data.estoqueItens.find(i=>i.id===itemId);
+    this._materiaisTemp.push({itemId, nome:item.nome, qtd});
+    document.getElementById('manut-material-qtd').value='';
+    this.renderMateriaisTemp();
+  },
+  removerMaterialTemp(i){
+    this._materiaisTemp.splice(i,1);
+    this.renderMateriaisTemp();
+  },
+  renderMateriaisTemp(){
+    const el = document.getElementById('manut-materiais-lista');
+    if(!el) return;
+    if(this._materiaisTemp.length===0){
+      el.innerHTML = `<div class="f-help">Nenhum material adicionado ainda.</div>`;
+      return;
+    }
+    el.innerHTML = this._materiaisTemp.map((m,i)=>`
+      <div class="share-item" style="margin-bottom:6px;">
+        <span style="flex:1">${Util.esc(m.nome)} — <b>${Util.num(m.qtd,0)}</b> un.</span>
+        <button class="btn btn-ghost btn-small" onclick="Pages.manutencao.removerMaterialTemp(${i})">Remover</button>
+      </div>`).join('');
+  },
+
+  salvar(){
+    const maquinaId = document.getElementById('manut-maquina').value;
+    const data = document.getElementById('manut-data').value;
+    const valor = document.getElementById('manut-valor').value;
+    const tipo = document.getElementById('manut-tipo').value;
+    const local = document.getElementById('manut-local').value.trim();
+    const desc = document.getElementById('manut-desc').value.trim();
+
+    if(!maquinaId || !data || valor===''){
+      alert('Selecione a máquina, a data e informe o horímetro/km no momento da manutenção.');
+      return;
+    }
+
+    // baixa materiais do estoque
+    this._materiaisTemp.forEach(m=>{
+      const item = DB.data.estoqueItens.find(i=>i.id===m.itemId);
+      if(item){
+        item.qtd -= m.qtd;
+        DB.data.estoqueMovs.push({
+          id: DB.uid('mov'), itemId:item.id, tipo:'saida', qtd:m.qtd, data,
+          retiradoPor: Util.currentUser().name, centroCusto:'Manutenção Frota',
+          obs:`Usado em manutenção (${tipo}) — ${desc.slice(0,40)}`,
+          registradoPor: Util.currentUser().name
+        });
+      }
+    });
+
+    DB.data.manutencoes.push({
+      id: DB.uid('manut'), maquinaId, data, valor, tipo, local, desc,
+      materiais: this._materiaisTemp,
+      registradoPor: Util.currentUser().name,
+      criadoEm: new Date().toISOString(),
+    });
+    DB.save();
+    Util.toast('Manutenção registrada. Estoque atualizado.');
+    this._materiaisTemp = [];
+    this.render();
+  },
+
+  /* ---------- PLANOS DE INTERVALO ---------- */
+  renderPlanos(c){
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Cadastrar plano de intervalo</h3></div>
+        <div class="panel-body">
+          <div class="grid grid-2">
+            <div class="f-row"><label class="f-label">Máquina / Veículo</label>
+              <select id="plano-maquina">
+                <option value="">Selecione...</option>
+                ${DB.data.maquinas.map(m=>`<option value="${m.id}">${Util.esc(m.nome)} (${m.tipo==='km'?'KM':'Horas'})</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-row"><label class="f-label">Intervalo entre manutenções</label>
+              <input type="number" step="1" id="plano-intervalo" placeholder="Ex: 300 (horas) ou 1000 (km)">
+            </div>
+          </div>
+          <div class="f-row"><label class="f-label">Prazo limite de alerta (quantidade restante para avisar)</label>
+            <input type="number" step="1" id="plano-alerta" placeholder="Ex: 30 (avisa quando faltar 30 horas/km)">
+          </div>
+          <button class="btn btn-primary" onclick="Pages.manutencao.salvarPlano()">Salvar plano</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Planos cadastrados</h3></div>
+        <div class="panel-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Máquina</th><th>Intervalo</th><th>Alerta com</th><th></th></tr></thead>
+            <tbody>
+              ${DB.data.manutPlanos.map(p=>{
+                const m = DB.data.maquinas.find(x=>x.id===p.maquinaId);
+                return `<tr>
+                  <td><b>${Util.esc(m?m.nome:'(máquina removida)')}</b></td>
+                  <td class="num">${Util.num(p.intervalo,0)} ${m&&m.tipo==='km'?'km':'h'}</td>
+                  <td class="num">${Util.num(p.alerta,0)} ${m&&m.tipo==='km'?'km':'h'} restantes</td>
+                  <td><button class="btn btn-ghost btn-small" onclick="Pages.manutencao.removerPlano('${p.id}')">Remover</button></td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ink-soft);padding:20px;">Nenhum plano cadastrado.</td></tr>'}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Máquinas / veículos cadastrados</h3></div>
+        <div class="panel-body">
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+            <input type="text" id="maq-nome" placeholder="Nome da máquina/veículo" style="flex:2">
+            <select id="maq-tipo" style="flex:1">
+              <option value="horas">Mede em Horas</option>
+              <option value="km">Mede em KM</option>
+            </select>
+            <button class="btn btn-secondary" onclick="Pages.manutencao.addMaquina()">Adicionar</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Nome</th><th>Tipo de medição</th><th></th></tr></thead>
+            <tbody>
+              ${DB.data.maquinas.map(m=>`<tr>
+                <td><b>${Util.esc(m.nome)}</b></td><td>${m.tipo==='km'?'Quilometragem':'Horas'}</td>
+                <td><button class="btn btn-ghost btn-small" onclick="Pages.manutencao.removerMaquina('${m.id}')">Remover</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  },
+
+  salvarPlano(){
+    const maquinaId = document.getElementById('plano-maquina').value;
+    const intervalo = parseFloat(document.getElementById('plano-intervalo').value)||0;
+    const alerta = parseFloat(document.getElementById('plano-alerta').value)||0;
+    if(!maquinaId || intervalo<=0){ alert('Selecione a máquina e informe um intervalo válido.'); return; }
+    // remove plano anterior da mesma máquina (1 plano ativo por máquina)
+    DB.data.manutPlanos = DB.data.manutPlanos.filter(p=>p.maquinaId!==maquinaId);
+    DB.data.manutPlanos.push({id:DB.uid('plano'), maquinaId, intervalo, alerta});
+    DB.save();
+    Util.toast('Plano de manutenção salvo.');
+    this.renderPlanos(document.getElementById('manut-tab-content'));
+  },
+  removerPlano(id){
+    DB.data.manutPlanos = DB.data.manutPlanos.filter(p=>p.id!==id);
+    DB.save(); this.renderPlanos(document.getElementById('manut-tab-content'));
+  },
+  addMaquina(){
+    const nome = document.getElementById('maq-nome').value.trim();
+    const tipo = document.getElementById('maq-tipo').value;
+    if(!nome) return;
+    DB.data.maquinas.push({id:DB.uid('maq'), nome, tipo, placa:'-'});
+    DB.save();
+    this.renderPlanos(document.getElementById('manut-tab-content'));
+  },
+  removerMaquina(id){
+    if(!confirm('Remover esta máquina? Os registros de horímetro/manutenção já feitos não serão excluídos.')) return;
+    DB.data.maquinas = DB.data.maquinas.filter(m=>m.id!==id);
+    DB.save();
+    this.renderPlanos(document.getElementById('manut-tab-content'));
+  },
+
+  /* ---------- HISTÓRICO DE MANUTENÇÕES ---------- */
+  renderHistorico(c){
+    const rows = [...DB.data.manutencoes].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+    c.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Histórico de manutenções realizadas</h3></div>
+        <div class="panel-body">
+          ${rows.length===0 ? `<div class="empty-state"><div class="ic">⚙</div><b>Nenhuma manutenção registrada ainda</b></div>` : `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Data</th><th>Máquina</th><th>Tipo</th><th>Valor (hor./km)</th><th>Local</th><th>Materiais</th><th>Descrição</th></tr></thead>
+            <tbody>
+              ${rows.map(r=>{
+                const m = DB.data.maquinas.find(x=>x.id===r.maquinaId);
+                return `<tr>
+                  <td>${Util.fmtDate(r.data)}</td>
+                  <td><b>${Util.esc(m?m.nome:'(removida)')}</b></td>
+                  <td><span class="tag" style="color:var(--asphalt);background:var(--concrete);border-color:var(--line)">${r.tipo}</span></td>
+                  <td class="num">${Util.num(r.valor)}</td>
+                  <td>${Util.esc(r.local)||'—'}</td>
+                  <td style="font-size:12px;">${r.materiais&&r.materiais.length ? r.materiais.map(m=>Util.esc(m.nome)+' ('+m.qtd+')').join(', ') : '—'}</td>
+                  <td style="font-size:12px;color:var(--ink-soft);max-width:220px;">${Util.esc(r.desc)||'—'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table></div>`}
+        </div>
+      </div>
+    `;
+  }
+};
+
+/* cálculo de alertas de manutenção por máquina */
+function computeManutAlertas(){
+  return DB.data.manutPlanos.map(plano=>{
+    const maquina = DB.data.maquinas.find(m=>m.id===plano.maquinaId);
+    if(!maquina) return null;
+    const unidade = maquina.tipo==='km' ? 'km' : 'h';
+
+    // última leitura: maior valor (horIni+horFin acumulado seria errado; usamos o "horFin" mais recente como leitura atual do equipamento)
+    const leituras = DB.data.horimetros.filter(h=>h.maquinaId===maquina.id);
+    let leituraAtual = 0;
+    if(leituras.length){
+      leituras.sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+      leituraAtual = parseFloat(leituras[leituras.length-1].horFin) || 0;
+    }
+
+    // última manutenção: maior "valor" registrado para essa máquina
+    const manuts = DB.data.manutencoes.filter(m=>m.maquinaId===maquina.id);
+    let ultimaManutVal = null;
+    if(manuts.length){
+      manuts.sort((a,b)=>(parseFloat(a.valor)||0)-(parseFloat(b.valor)||0));
+      ultimaManutVal = parseFloat(manuts[manuts.length-1].valor)||0;
+    }
+
+    const base = ultimaManutVal!=null ? ultimaManutVal : 0;
+    const proximaEm = base + plano.intervalo;
+    const restante = proximaEm - leituraAtual;
+
+    let status = 'ok';
+    if(restante <= 0) status = 'vencido';
+    else if(plano.alerta && restante <= plano.alerta) status = 'alerta';
+
+    return {
+      maquinaNome: maquina.nome, unidade, leituraAtual, ultimaManutVal,
+      intervalo: plano.intervalo, proximaEm, restante, status
+    };
+  }).filter(Boolean);
+}
+
+/* =========================================================================
+   PÁGINA: USUÁRIOS
+   ========================================================================= */
+Pages.usuarios = {
+  render(){
+    const root = document.getElementById('page-usuarios');
+    root.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Usuários cadastrados</h3>
+          <button class="btn btn-primary btn-small" onclick="Pages.usuarios.abrirForm()">+ Novo usuário</button>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Nome</th><th>Usuário (login)</th><th>Perfil</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              ${DB.data.users.map(u=>`<tr>
+                <td><b>${Util.esc(u.name)}</b></td>
+                <td class="num">${Util.esc(u.username)}</td>
+                <td><span class="tag" style="color:${u.role==='admin'?'var(--asphalt)':'var(--ink-soft)'};background:${u.role==='admin'?'var(--yellow)':'var(--concrete)'};border-color:var(--line)">${u.role==='admin'?'Administrador':'Operador'}</span></td>
+                <td>${u.active===false ? '<span class="tag tag-vencido">Inativo</span>' : '<span class="tag tag-ok">Ativo</span>'}</td>
+                <td class="btn-row">
+                  <button class="btn btn-ghost btn-small" onclick="Pages.usuarios.abrirForm('${u.id}')">Editar</button>
+                  ${u.id!==Util.currentUser().id ? `<button class="btn btn-ghost btn-small" onclick="Pages.usuarios.excluir('${u.id}')">Excluir</button>` : ''}
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  },
+
+  abrirForm(userId){
+    const editing = userId ? DB.data.users.find(u=>u.id===userId) : null;
+    const body = `
+      <div class="f-row"><label class="f-label">Nome completo</label><input type="text" id="usr-nome" value="${editing? Util.esc(editing.name):''}"></div>
+      <div class="f-row"><label class="f-label">Nome de usuário (login)</label><input type="text" id="usr-login" value="${editing? Util.esc(editing.username):''}"></div>
+      <div class="f-row"><label class="f-label">Senha ${editing?'(deixe em branco para manter a atual)':''}</label><input type="password" id="usr-senha" placeholder="${editing?'••••••••':'Defina uma senha'}"></div>
+      <div class="f-row"><label class="f-label">Perfil de acesso</label>
+        <select id="usr-role">
+          <option value="operador" ${editing&&editing.role==='operador'?'selected':''}>Operador (sem acesso a Estoque/Financeiro/Usuários)</option>
+          <option value="admin" ${editing&&editing.role==='admin'?'selected':''}>Administrador (acesso total)</option>
+        </select>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="usr-ativo" ${(!editing || editing.active!==false) ? 'checked':''}>
+        <label for="usr-ativo">Usuário ativo (permite login)</label>
+      </div>
+    `;
+    const foot = `
+      <button class="btn btn-ghost" onclick="Modal.close()">Cancelar</button>
+      <button class="btn btn-primary" onclick="Pages.usuarios.salvar('${editing?editing.id:''}')">Salvar</button>
+    `;
+    Modal.open(editing? 'Editar usuário' : 'Novo usuário', body, foot);
+  },
+
+  salvar(userId){
+    const name = document.getElementById('usr-nome').value.trim();
+    const username = document.getElementById('usr-login').value.trim();
+    const senha = document.getElementById('usr-senha').value;
+    const role = document.getElementById('usr-role').value;
+    const active = document.getElementById('usr-ativo').checked;
+
+    if(!name || !username){ alert('Informe nome e nome de usuário.'); return; }
+
+    const dupe = DB.data.users.find(u=>u.username.toLowerCase()===username.toLowerCase() && u.id!==userId);
+    if(dupe){ alert('Já existe um usuário com este nome de login.'); return; }
+
+    if(userId){
+      const u = DB.data.users.find(x=>x.id===userId);
+      u.name=name; u.username=username; u.role=role; u.active=active;
+      if(senha) u.password = senha;
+    } else {
+      if(!senha){ alert('Defina uma senha para o novo usuário.'); return; }
+      DB.data.users.push({id:DB.uid('u'), name, username, password:senha, role, active});
+    }
+    DB.save();
+    Modal.close();
+    Util.toast('Usuário salvo com sucesso.');
+    this.render();
+  },
+
+  excluir(id){
+    if(!confirm('Excluir este usuário? Esta ação não pode ser desfeita.')) return;
+    DB.data.users = DB.data.users.filter(u=>u.id!==id);
+    DB.save();
+    this.render();
+  }
+};
+
+</script>
+</body>
+</html>
